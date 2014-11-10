@@ -9,12 +9,17 @@ The following is provided:
 - 5 second countdown before first question
 - chat allowed at any point after players notified of their opponents. Can be a general message to all players or a private message to selected players.
 - question is shown for a few seconds followed by the Answer options.
-- rest of description TBD
+- 10 second digital clock counts down.
+- elapsed time is sent in with the selected answer
+- message displayed immediately whether it is right or wrong
+- progress bar displays green starting from left for correct answers and yellow (no answer) and red (wrong) from right.
+- game updates (other players guessing, game over message) are displayed in Game Updates section of screen, most recent messages at bottom.
+- any reloading of page or leaving of the quiz page will cause websocket to be reset/previous game lost to that player.
 
 Needed changes:
+- more field vaidation
 - Android interface
 - topic deletion web/REST
 - question editing & deletion web/REST
 - preventing access to certain pages to logged-in users. 
-- handling player dropping out mid-game
-- currently elapsed time to answer is only used as a tie breaker at the end of the game.  It would be better to indicate during the game which player has the time edge.
+- currently elapsed time to answer is only used as a tie breaker at the end of the game.  It would be better to indicate during the game which player has the time edge...possibly giving more weight to quick answer than to a slow right answer.
