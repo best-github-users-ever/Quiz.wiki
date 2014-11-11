@@ -1,5 +1,5 @@
 Welcome to the Quiz wiki!
-This project was intended as a way to get more familiar with Websockets and JavaScript. It is modeled after QuizUp except that it allows for more simultaneous players and uses a web interface. The Android interface is planned for later. The majority of the game uses STOMP over Websockets so it should be adaptable to Android or other clients.  The login, account creation, topic selection and admin (addition of topics and questions) use Spring MVC.  There is also a REST interface for these functions.  That interface is described below.
+This project was intended as a way to get more familiar with Websockets and JavaScript. It is modeled after QuizUp except that it allows for more simultaneous players and uses a web interface. The Android interface is planned for later. The majority of the game uses STOMP over Websockets so it should be adaptable to Android or other clients.  The login, account creation, topic selection and admin (addition/deletion of topics and questions) use Spring MVC.  There is also a REST interface for these functions.  That interface is described below.
 
 The following is provided:
 - account creation
@@ -19,7 +19,171 @@ The following is provided:
 Needed changes:
 - more field vaidation
 - Android interface
-- topic deletion web/REST
-- question editing & deletion web/REST
+- question editing web/REST
 - preventing access to certain pages to logged-in users. 
 - currently elapsed time to answer is only used as a tie breaker at the end of the game.  It would be better to indicate during the game which player has the time edge...possibly giving more weight to quick answer than to a slow right answer.
+
+REST Interface:
+All requests are of content type JSON and all accept JSON
+
+**Add User**
+/Quiz/users is a POST and it has the following JSON structure:
+{               "userId": "test",
+                "password" : "test2",
+                "hint" : "myhint",
+                "emailAddress" : "test@test.com"
+  }
+
+The response is either:
+1)
+
+Status Code: 201 Created
+Msg Body:
+
+User test was successfully created!
+
+or 2)
+
+Status Code: 409 Conflict
+Msg Body:
+
+Username test already exists.
+
+**Login**
+/Quiz/login is a POST and looks like...
+{               "userId": "test",
+                "password" : "test2"
+  }
+
+The response is either:
+1)
+
+Status Code: 200 OK
+Msg body:
+
+{"JSESSIONID":"E87F17086C668163C1CD257DDFAF21EB","maxPlayers":"5","topic1":"Sports","topic2":"Monster Movies","topic3":"Arthur","topic4":"Horror Movies"}
+
+or 2)
+
+Status Code: 401 Unauthorized
+Msg body:
+
+{"":""}
+
+**Get Hint for user**
+/Quiz/users/hint is a POST and looks like...
+{               "userId": "test"
+  }
+
+The response is either:
+1)
+
+Status Code: 200 OK
+Msg body:
+
+myhint
+
+or 2)
+
+Status Code: 401 Unauthorized
+Msg body:
+
+User badtest not found
+
+**Add Question**
+/Quiz/questions is a POST and it has the following JSON structure:
+
+{     "topicId"  : "7",
+      "question": "This is my question ?",
+       "option1"  : "yes it is",
+      "option2"  : "no it is not",
+      "option3"  : "none of these",
+      "option4"  : "all of these",
+      "answerIdx"  : "0"
+  }
+
+The response is either:
+1)
+
+Status Code: 201 Created
+Msg Body:
+
+/questions/12
+
+or 2)
+
+Status Code: 409 Conflict
+Msg Body:
+
+Question 'This is my question ?' already exists.
+
+**Delete Question**
+/Quiz/questions/# is a DELETE (# is the questionid of the question to be deleted)
+
+The response is always:
+1)
+
+Status Code: 204 NO CONTENT
+
+**Add Topic**
+/Quiz/topics is a POST and it has the following JSON structure:
+{               "name": "test topic"
+  }
+
+The response is either:
+1)
+
+Status Code: 201 Created
+Msg Body:
+
+/topics/7
+
+or 2)
+
+Status Code: 409 Conflict
+Msg Body:
+
+Topic 'test topic' already exists.
+
+
+**Delete Topic**
+/Quiz/topics/# is a DELETE (# is the topicid of the topic to be deleted)
+
+The response is always:
+1)
+
+Status Code: 204 NO CONTENT
+
+**Show Topics**
+/Quiz/topics is a GET
+example output:
+[
+  {
+    "topicId": 1,
+    "name": "Sports"
+  },
+  {
+    "topicId": 2,
+    "name": "Monster Movies"
+  },
+...
+]
+
+**Show Questions**
+/Quiz/questions is a GET
+
+example output:
+[
+  {
+    "questionId": 1,
+    "topicId": 1,
+    "question": "What sport was played by Arthur Ashe ?",
+    "option1": "Football",
+    "option2": "Baseball",
+    "option3": "Tennis",
+    "option4": "Auto Racing",
+    "answerIdx": 2
+  },
+...
+]
+
