@@ -1,5 +1,5 @@
 Welcome to the Quiz wiki!
-This project was intended as a way to get more familiar with Websockets and JavaScript. It is modeled after QuizUp except that it allows for more simultaneous players and uses a web interface. The Android interface is planned for later. The majority of the game uses STOMP over Websockets so it should be adaptable to Android or other clients.  The login, account creation, topic selection and admin (addition/deletion of topics and questions) use Spring MVC.  There is also a REST interface for these functions.  That interface is described below.
+This project was intended as a way to get more familiar with Websockets and JavaScript. It is modeled after QuizUp except that it allows for more simultaneous players and uses a web interface. The Android interface is planned for later. The majority of the game uses STOMP over Websockets so it should be adaptable to Android or other clients.  The login, account creation, topic selection and admin (addition/deletion/edit of topics and questions) use Spring MVC.  There are also a REST APIs for these functions.  That interface is described below.
 
 The following is provided:
 - account creation
@@ -19,7 +19,6 @@ The following is provided:
 Needed changes:
 - more field vaidation
 - Android interface
-- question editing web/REST
 - preventing access to certain pages to logged-in users. 
 - currently elapsed time to answer is only used as a tie breaker at the end of the game.  It would be better to indicate during the game which player has the time edge...possibly giving more weight to quick answer than to a slow right answer.
 
