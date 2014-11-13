@@ -55,9 +55,9 @@ Msg Body:
 Username test already exists.
 
 **Login**
-/Quiz/login is a POST and looks like...
-{               "userId": "test",
-                "password" : "test2"
+/Quiz/users/login is a POST and looks like...
+{   "userId": "test",
+    "password" : "test2"
   }
 
 The response is either:
@@ -66,18 +66,67 @@ The response is either:
 Status Code: 200 OK
 Msg body:
 
-{"JSESSIONID":"E87F17086C668163C1CD257DDFAF21EB","maxPlayers":"5","topic1":"Sports","topic2":"Monster Movies","topic3":"Arthur","topic4":"Horror Movies"}
+{"JSESSIONID":"18A753F0A419A41D17623F3ED014E69B","maxPlayers":"5","topic1":"Sports","topic2":"Monster Movies","topic3":"Arthur","topic4":"Horror Movies","topic5":"Magic School Bus","topic6":"Grays Anatomy","topic7":"Scrubs","topic12":"my new topic 24"}
 
 or 2)
 
 Status Code: 401 Unauthorized
 Msg body:
 
-{"":""}
+{"message":"User/Password combination is not valid."}
+
+
+
+
+** choose topic and number of players (after successful login) **
+/Quiz/game is a POST and looks like...
+
+{
+    "userId": "test",
+    "topicId" : "3",
+    "password" : "test2",
+    "jsessionId" : "18A753F0A419A41D17623F3ED014E69B",
+    "numberPlayers" : "1"
+}
+
+The response is either:
+1)
+
+Status Code: 200 OK
+Msg body:
+
+{"gameId":"9","allPlayersFound":"true"}
+
+or 2)
+
+Status Code: 200 OK
+
+Msg body:
+{"gameId":"11","message":"Game Found--Waiting for other players to join."}
+
+or 3)
+
+Status Code: 401 Unauthorized
+Msg body:
+
+{"message":"User/Password combination is not valid."}
+
+or 4)
+Status Code: 400 Bad Request
+Msg body:
+
+{"message":"Invalid topicId."}
+
+or 5)
+Status Code: 400 Bad Request
+Msg body:
+{"message":"Invalid numberPlayers."}
+
+
 
 **Get Hint for user**
 /Quiz/users/hint is a POST and looks like...
-{               "userId": "test"
+{    "userId": "test"
   }
 
 The response is either:
@@ -90,10 +139,14 @@ myhint
 
 or 2)
 
-Status Code: 401 Unauthorized
+Status Code: 400 Bad Request
 Msg body:
 
-User badtest not found
+User 'badtest' not found
+
+
+
+
 
 **Add Question**
 /Quiz/questions is a POST and it has the following JSON structure:
@@ -122,6 +175,17 @@ Msg Body:
 
 Question 'This is my question ?' already exists.
 
+or 3)
+
+Status Code: 400 Bad Request
+Msg body:
+Option 1 must be included.
+
+(similarly for text fields)
+
+
+
+
 **Delete Question**
 /Quiz/questions/# is a DELETE (# is the questionid of the question to be deleted)
 
@@ -149,6 +213,14 @@ Status Code: 409 Conflict
 Msg Body:
 
 Topic 'test topic' already exists.
+
+or 3)
+
+Status Code: 400 Bad Request
+Msg Body:
+
+Topic Name must be included.
+
 
 
 **Delete Topic**
