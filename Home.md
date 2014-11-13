@@ -22,9 +22,12 @@ Needed changes:
 - preventing access to certain pages to logged-in users. 
 - currently elapsed time to answer is only used as a tie breaker at the end of the game.  It would be better to indicate during the game which player has the time edge...possibly giving more weight to quick answer than to a slow right answer.
 
-REST Interface:
+WebSocket interface: TBD
+
+REST Interface is below:
 All requests are of content type JSON and all accept JSON
 
+-------------------------------------------------------------------------------
 **Add User**
 /Quiz/users is a POST and it has the following JSON structure:
 {
@@ -54,6 +57,7 @@ Msg Body:
 
 Username test already exists.
 
+-------------------------------------------------------------------------------
 **Login**
 /Quiz/users/login is a POST and looks like...
 {   "userId": "test",
@@ -77,8 +81,8 @@ Msg body:
 
 
 
-
-** choose topic and number of players (after successful login) **
+-------------------------------------------------------------------------------
+**choose topic and number of players (after successful login)**
 /Quiz/game is a POST and looks like...
 
 {
@@ -124,6 +128,7 @@ Msg body:
 
 
 
+-------------------------------------------------------------------------------
 **Get Hint for user**
 /Quiz/users/hint is a POST and looks like...
 {    "userId": "test"
@@ -145,9 +150,7 @@ Msg body:
 User 'badtest' not found
 
 
-
-
-
+-------------------------------------------------------------------------------
 **Add Question**
 /Quiz/questions is a POST and it has the following JSON structure:
 
@@ -183,9 +186,7 @@ Option 1 must be included.
 
 (similarly for text fields)
 
-
-
-
+-------------------------------------------------------------------------------
 **Delete Question**
 /Quiz/questions/# is a DELETE (# is the questionid of the question to be deleted)
 
@@ -194,6 +195,7 @@ The response is always:
 
 Status Code: 204 NO CONTENT
 
+-------------------------------------------------------------------------------
 **Add Topic**
 /Quiz/topics is a POST and it has the following JSON structure:
 {               "name": "test topic"
@@ -222,7 +224,7 @@ Msg Body:
 Topic Name must be included.
 
 
-
+-------------------------------------------------------------------------------
 **Delete Topic**
 /Quiz/topics/# is a DELETE (# is the topicid of the topic to be deleted)
 
@@ -246,6 +248,7 @@ example output:
 ...
 ]
 
+-------------------------------------------------------------------------------
 **Show Questions**
 /Quiz/questions is a GET
 
