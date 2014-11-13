@@ -27,11 +27,17 @@ All requests are of content type JSON and all accept JSON
 
 **Add User**
 /Quiz/users is a POST and it has the following JSON structure:
-{               "userId": "test",
+{
+"user" : {
+               "userId": "test",
                 "password" : "test2",
                 "hint" : "myhint",
                 "emailAddress" : "test@test.com"
+        },
+                "confirmPassword" : "test2"
+
   }
+}
 
 The response is either:
 1)
