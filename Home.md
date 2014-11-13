@@ -17,12 +17,10 @@ The following is provided:
 - any reloading of page or leaving of the quiz page will cause websocket to be reset/previous game lost to that player.
 
 Needed changes:
-- more field vaidation
 - Android interface
-- preventing access to certain pages to logged-in users. 
 - currently elapsed time to answer is only used as a tie breaker at the end of the game.  It would be better to indicate during the game which player has the time edge...possibly giving more weight to quick answer than to a slow right answer.
 
-WebSocket interface: TBD
+WebSocket interface: documentation TBD
 
 REST Interface is below:
 All requests are of content type JSON and all accept JSON
