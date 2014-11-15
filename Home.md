@@ -3,7 +3,7 @@ This project was intended as a way to get more familiar with Websockets and Java
 
 The following is provided:
 - account creation
-- login (access to topic/question addition for user 'admin'
+- login (access to topic/question addition for user 'admin')
 - topic selection (very small set of topics & questions. Needs many more to make it remotely interesting).
 - handshake among players. Game created against a topic and number of players and players wait until all players have joined.  All players notified of their opponents and need to indicate their readiness to start.
 - 5 second countdown before first question
@@ -12,24 +12,18 @@ The following is provided:
 - 10 second digital clock counts down.
 - elapsed time is sent in with the selected answer
 - message displayed immediately whether it is right or wrong
-- progress bar displays green starting from left for correct answers and yellow (no answer) and red (wrong) from right.
+- progress bar displays green starting from left for points for correct answers (points depends on time to correctly answer) and yellow (no answer) and red (wrong) from right.
 - game updates (other players guessing, game over message) are displayed in Game Updates section of screen, most recent messages at bottom.
 - any reloading of page or leaving of the quiz page will cause websocket to be reset/previous game lost to that player.
 
-Needed changes:
-- Android interface
-- currently elapsed time to answer is only used as a tie breaker at the end of the game.  It would be better to indicate during the game which player has the time edge...possibly giving more weight to quick answer than to a slow right answer.
-
-WebSocket interface: documentation TBD
-
-REST Interface is below:
-All requests are of content type JSON and all accept JSON
-
+REST Interface is below followed by the STOMP over WebSocket interface:
 -------------------------------------------------------------------------------
+All REST requests are of content type JSON and all accept JSON
+
 **Add User**
 /Quiz/users is a POST and it has the following JSON structure:
 {
-"user" : {
+   "user" : {
                "userId": "test",
                 "password" : "test2",
                 "hint" : "myhint",
@@ -38,7 +32,6 @@ All requests are of content type JSON and all accept JSON
                 "confirmPassword" : "test2"
 
   }
-}
 
 The response is either:
 1)
@@ -81,6 +74,7 @@ Msg body:
 
 -------------------------------------------------------------------------------
 **choose topic and number of players (after successful login)**
+Note: After response to this message, to continue the game with non-web client, the STOMP/WebSocket interface at the bottom of this page should be used.
 /Quiz/game is a POST and looks like...
 
 {
@@ -265,3 +259,80 @@ example output:
 ...
 ]
 
+--------------------------------------------------
+**STOMP over WebSocket interface:**  
+After successful receipt of response to /Quiz/game the non-web client should do the following:
+Open a websocket to this URL: /Quiz/joinGame
+subscribe to the following URLs:
+/queue/{gameId}/{userId}/gameUpdates (for messages destined only for this user)
+/topic/{gameId}/gameUpdates (for messages destined for all players of the game)
+where {gameId} comes from the response to the /Quiz/game message and {userId} is the string userId of the player.
+--------------------------------------------------
+The following is the STOMP messaging that follows in game play (shown in approx order):  
+**gameReady**
+Incoming message to client:
+{"messageName":"gameReady","result":"Game with user 'b' can now begin!"}  
+This message is received by the client where the earlier response to /Quiz/game contained the message: {"gameId":"11","message":"Game Found--Waiting for other players to join."}
+--------------------------------------------------
+**ready**
+Outgoing message:
+destination:/gameApp/joinGame/ready
+{"gameId":66,"userId":"a","jsessionId":"2DD90630F865DE3BD99FF1F38F68772E"}  
+The "ready" message is sent from the client after receipt of the "gameReady" message. The jsessionId was received in the earlier response to the /Quiz/game
+--------------------------------------------------
+**delayBeforeStart**
+Incoming message:
+{"playerList":{"numberOfPlayers":2,"player1":"a","player2":"b","player3":null,"player4":null,"player5":null},"messageName":"delayBeforeStart","totalNumberOfQuestions":10,"delayTime":"5"}  
+The "delayBeforeStart message" is received by the client after the "ready" message has been sent.  It tells the client the full player list, total number of questions and the time to delay before giving the first question (countdown can be given for this length of time). 
+--------------------------------------------------
+**question**
+Incoming message:
+{"messageName":"question","questionNumber":1,"question":{"questionId":8,"topicId":3,"question":"Who is the current piano teacher of Arthur ?","option1":"Dr. Fugue","option2":"Mrs. Cardigan ","option3":"Mr. Caninus","option4":"Senora Perez","answerIdx":99}}  
+The "question" message is received by the client approximately "delayTime" after the "delayBeforeStart" message.  The question should be displayed for 2 seconds before showing the options & starting the answer timer for 10 seconds. The "questionNumber" of "totalNumberOfQuestions" text can be displayed.
+--------------------------------------------------
+**answer**
+Outgoing Message:
+destination:/gameApp/joinGame/answer
+{"gameId":67,"userId":"a","questionId":"6","guess":1,"answerTime":4400,"jsessionId":"781091F9603E8C0877E28FFA813CF048"}  
+The "answer" message is sent from the client after the answer options are displayed but before the 10 seconds have expired to answer the question.  The "guess" is the index of the answer option.  "option1" is 0, "option2" is 1, "option3" is 2 and "option4" is 3.  The "answerTime" is the elapsed time in milliseconds before the guess was made.
+--------------------------------------------------
+**answerRight**
+Incoming message:
+{"messageName":"answerRight","result":"Correct!"}  
+The "answerRight" message is received by the client sometime after the "answer" message was sent if the answer was right.  The "result" can be displayed.
+--------------------------------------------------
+**answerWrong**
+Incoming message:
+{"messageName":"answerWrong","result":"Wrong!"}  
+The "answerWrong" message is received by the client sometime after the "answer" message was sent if the answer was wrong. The "result" can be displayed.
+--------------------------------------------------
+**playerGuessed**
+Incoming message:
+{"messageName":"playerGuessed","result":"User 'a' just guessed!"}  
+The "playerGuessed" message is received by the client sometime after the answer options are displayed when an opponent guesses an answer (either right or wrong).  The "result" can be displayed.
+--------------------------------------------------
+**questionResults**
+Incoming Message:
+{"messageName":"questionResults","game":{"gameId":66,"topicId":3,"totalPlayers":2,"numPlayers":2,"players":[{"player":"a","playerNumber":1,"validPlayer":true,"playerReady":true,"playerNumCorrect":0,"playerNumWrong":0,"playerNumNoAnswer":1,"playerPoints":0.0,"playerCurrQDone":true},{"player":"b","playerNumber":2,"validPlayer":true,"playerReady":true,"playerNumCorrect":0,"playerNumWrong":0,"playerNumNoAnswer":1,"playerPoints":0.0,"playerCurrQDone":true},{"player":null,"playerNumber":3,"validPlayer":false,"playerReady":false,"playerNumCorrect":0,"playerNumWrong":0,"playerNumNoAnswer":0,"playerPoints":0.0,"playerCurrQDone":false},{"player":null,"playerNumber":4,"validPlayer":false,"playerReady":false,"playerNumCorrect":0,"playerNumWrong":0,"playerNumNoAnswer":0,"playerPoints":0.0,"playerCurrQDone":false},{"player":null,"playerNumber":5,"validPlayer":false,"playerReady":false,"playerNumCorrect":0,"playerNumWrong":0,"playerNumNoAnswer":0,"playerPoints":0.0,"playerCurrQDone":false}],"currQIndex":1,"q1Id":8,"q2Id":0,"q3Id":0,"q4Id":0,"q5Id":0,"q6Id":0,"q7Id":0,"q8Id":0,"q9Id":0,"q10Id":0,"allPlayerUserIds":["a","b"]}}  
+The "questionResults" message arrives approximately 12 seconds after the "question" message if any of the players doesn't answer. Otherwise, it would arrive sometime after the last player guesses.  The "playerPoints" should be displayed for all valid players.  The "playerNumberWrong" and "playerNumNoAnswer" may also be displayed in some way.
+--------------------------------------------------
+**gameResults**
+{"messageName":"gameResults","game":{"gameId":66,"topicId":3,"totalPlayers":2,"numPlayers":2,"players":[{"player":"a","playerNumber":1,"validPlayer":true,"playerReady":true,"playerNumCorrect":0,"playerNumWrong":0,"playerNumNoAnswer":10,"playerPoints":0.0,"playerCurrQDone":true},{"player":"b","playerNumber":2,"validPlayer":true,"playerReady":true,"playerNumCorrect":0,"playerNumWrong":0,"playerNumNoAnswer":10,"playerPoints":0.0,"playerCurrQDone":true},{"player":null,"playerNumber":3,"validPlayer":false,"playerReady":false,"playerNumCorrect":0,"playerNumWrong":0,"playerNumNoAnswer":0,"playerPoints":0.0,"playerCurrQDone":false},{"player":null,"playerNumber":4,"validPlayer":false,"playerReady":false,"playerNumCorrect":0,"playerNumWrong":0,"playerNumNoAnswer":0,"playerPoints":0.0,"playerCurrQDone":false},{"player":null,"playerNumber":5,"validPlayer":false,"playerReady":false,"playerNumCorrect":0,"playerNumWrong":0,"playerNumNoAnswer":0,"playerPoints":0.0,"playerCurrQDone":false}],"currQIndex":10,"q1Id":8,"q2Id":5,"q3Id":6,"q4Id":10,"q5Id":11,"q6Id":9,"q7Id":3,"q8Id":12,"q9Id":4,"q10Id":7,"allPlayerUserIds":["a","b"]},"winners":["b","a"]}  
+The "gameResults" message arrives approximately 12 seconds after the last "question" message if any of the players doesn't answer the last question. Otherwise, it would arrive sometime after the last player guesses the last question.  The "playerPoints" should be displayed for all valid players.  The "playerNumberWrong" and "playerNumNoAnswer" may also be displayed in some way. This message has the same contents as the "questionResults" message with the addition of the "winners" parameter.  The winners should be displayed.
+--------------------------------------------------
+**chat (outgoing - public)**
+destination:/gameApp/joinGame/chat
+Outgoing Message;
+{"msgType":"public","gameId":67,"userId":"b","jsessionId":"2DD90630F865DE3BD99FF1F38F68772E","chatMessage":"hello"}  
+The outgoing "chat" message ("public") is sent from the client when a message is to be sent to all opponents.  It can be sent anytime after the "delayBeforeStart" message is received.  The "userId" is the userId of the sender.  "msgType" indicates the message is to be sent to all ("public") of the opponents. 
+--------------------------------------------------
+**chat (outgoing - private)**
+destination:/gameApp/joinGame/chat
+Outgoing Message;
+{"msgType":"private","gameId":67,"userId":"b","jsessionId":"2DD90630F865DE3BD99FF1F38F68772E","chatMessage":"hi","recipients":["a"]}  
+The outgoing "chat" message ("public") is sent from the client when a message is to be sent to all opponents.  It can be sent anytime after the "delayBeforeStart" message is received.  The "userId" is the userId of the sender.  "msgType" indicates the message is to be sent to some ("private") of the opponents. The "recipients" field contains a list of the recipients.  The recipients can be all of the players in the game.  The chat message display should indicate that it is a private message from the sender.
+--------------------------------------------------
+**chat (incoming)**
+Incoming Message:
+{"messageName":"chat","senderId":"admin","chatMessage":"hi yourself!","chatMsgType":"public"}  
+The incoming "chat" message is received by the client when chat message should be displayed.  It can be received anytime after the "delayBeforeStart" message is received.  The "senderId" is the userId of the sender. It can have a "chatMsgType" of either "public" or "private" depending on whether it was sent as a private or public message.  The display should indicate if it is a private message.
