@@ -283,7 +283,7 @@ This message is received by the client where the earlier response to /Quiz/game 
 **ready**
 Outgoing message:
 destination:/gameApp/joinGame/ready
-{"gameId":66,"userId":"a","jsessionId":"2DD90630F865DE3BD99FF1F38F68772E"}  
+{"gameId":66,"userId":"a","jsessionId":"18A753F0A419A41D17623F3ED014E69B"}  
 The "ready" message is sent from the client after receipt of the "gameReady" message. The jsessionId was received in the earlier response to the /Quiz/game
 --------------------------------------------------
 **delayBeforeStart**
@@ -299,7 +299,7 @@ The "question" message is received by the client approximately "delayTime" after
 **answer**
 Outgoing Message:
 destination:/gameApp/joinGame/answer
-{"gameId":67,"userId":"a","questionId":"6","guess":1,"answerTime":4400,"jsessionId":"781091F9603E8C0877E28FFA813CF048"}  
+{"gameId":67,"userId":"a","questionId":"6","guess":1,"answerTime":4400,"jsessionId":"18A753F0A419A41D17623F3ED014E69B"}  
 The "answer" message is sent from the client after the answer options are displayed but before the 10 seconds have expired to answer the question.  The "guess" is the index of the answer option.  "option1" is 0, "option2" is 1, "option3" is 2 and "option4" is 3.  The "answerTime" is the elapsed time in milliseconds before the guess was made.
 --------------------------------------------------
 **answerRight**
@@ -329,13 +329,13 @@ The "gameResults" message arrives approximately 12 seconds after the last "quest
 **chat (outgoing - public)**
 destination:/gameApp/joinGame/chat
 Outgoing Message;
-{"msgType":"public","gameId":67,"userId":"b","jsessionId":"2DD90630F865DE3BD99FF1F38F68772E","chatMessage":"hello"}  
+{"msgType":"public","gameId":67,"userId":"b","jsessionId":"18A753F0A419A41D17623F3ED014E69B","chatMessage":"hello"}  
 The outgoing "chat" message ("public") is sent from the client when a message is to be sent to all opponents.  It can be sent anytime after the "delayBeforeStart" message is received.  The "userId" is the userId of the sender.  "msgType" indicates the message is to be sent to all ("public") of the opponents. 
 --------------------------------------------------
 **chat (outgoing - private)**
 destination:/gameApp/joinGame/chat
 Outgoing Message;
-{"msgType":"private","gameId":67,"userId":"b","jsessionId":"2DD90630F865DE3BD99FF1F38F68772E","chatMessage":"hi","recipients":["a"]}  
+{"msgType":"private","gameId":67,"userId":"b","jsessionId":"18A753F0A419A41D17623F3ED014E69B","chatMessage":"hi","recipients":["a"]}  
 The outgoing "chat" message ("public") is sent from the client when a message is to be sent to all opponents.  It can be sent anytime after the "delayBeforeStart" message is received.  The "userId" is the userId of the sender.  "msgType" indicates the message is to be sent to some ("private") of the opponents. The "recipients" field contains a list of the recipients.  The recipients can be all of the players in the game.  The chat message display should indicate that it is a private message from the sender.
 --------------------------------------------------
 **chat (incoming)**
