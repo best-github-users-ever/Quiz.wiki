@@ -1,5 +1,11 @@
 Welcome to the Quiz wiki!
-This project was intended as a way to get more familiar with Websockets and JavaScript. It is modeled after QuizUp except that it allows for more simultaneous players and uses a web interface. The Android interface is planned for later. The majority of the game uses STOMP over Websockets so it should be adaptable to Android or other clients.  The login, account creation, topic selection and admin (addition/deletion/edit of topics and questions) use either Spring MVC or REST.  The WebSocket and REST interfaces are described below.
+This project was intended as a way to get more familiar with Websockets and JavaScript. It is modeled after QuizUp except that it allows for more simultaneous players and uses a web interface. The Android interface is planned for later. The majority of the game uses STOMP over Websockets so it should be adaptable to Android or other clients.  The login, account creation, topic selection and admin (addition/deletion/edit of topics and questions) use either Spring MVC or REST.  
+
+The mysql database was used and the context.xml file contains the username "root" and password "" (empty).  Those should be updated if different in your mySQL.
+
+The SQL database creation and population with some questions is in the db.sql file. In mySQL, the file can be read in via "source <path>\db.sql"
+
+The WebSocket and REST interfaces are described below.
 
 The following is provided:
 - account creation
@@ -261,16 +267,16 @@ example output:
 
 --------------------------------------------------
 **STOMP over WebSocket interface:**  
-After successful receipt of response to /Quiz/game the non-web client should do the following:
-Open a websocket to this URL: /Quiz/joinGame
-subscribe to the following URLs:
-/queue/{gameId}/{userId}/gameUpdates (for messages destined only for this user)
-/topic/{gameId}/gameUpdates (for messages destined for all players of the game)
+After successful receipt of response to /Quiz/game the non-web client should do the following:  
+Open a websocket to this URL: /Quiz/joinGame  
+subscribe to the following URLs:  
+/queue/{gameId}/{userId}/gameUpdates (for messages destined only for this user)  
+/topic/{gameId}/gameUpdates (for messages destined for all players of the game),   
 where {gameId} comes from the response to the /Quiz/game message and {userId} is the string userId of the player.
 --------------------------------------------------
 The following is the STOMP messaging that follows in game play (shown in approx order):  
 **gameReady**
-Incoming message to client:
+Incoming message to client:  
 {"messageName":"gameReady","result":"Game with user 'b' can now begin!"}  
 This message is received by the client where the earlier response to /Quiz/game contained the message: {"gameId":"11","message":"Game Found--Waiting for other players to join."}
 --------------------------------------------------
