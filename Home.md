@@ -1,5 +1,6 @@
 Welcome to the Quiz wiki!
 This project was intended as a way to get more familiar with Websockets and JavaScript. It is modeled after QuizUp except that it allows for more simultaneous players and uses a web interface. The Android interface is planned for later. The majority of the game uses STOMP over Websockets so it should be adaptable to Android or other clients.  The login, account creation, topic selection and admin (addition/deletion/edit of topics and questions) use either Spring MVC or REST.  
+Note: online utilities were used for timer services--jquery.timer.js and progress bar display--progressbar.js.
 
 The mysql database was used and the context.xml file contains the username "root" and password "" (empty).  Those should be updated if different in your mySQL.
 
