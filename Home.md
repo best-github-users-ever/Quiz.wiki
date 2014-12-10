@@ -4,7 +4,7 @@ Note: online utilities were used for timer services--jquery.timer.js and progres
 
 The mysql database was used and the context.xml file contains the username "root" and password "" (empty).  Those should be updated if different in your mySQL.
 
-The SQL database creation and population with some questions is in the db.sql file. In mySQL, the file can be read in via "source <path>\db.sql"
+The SQL database creation and population with some questions is in the db.sql file. In mySQL, the file can be read in via "source < path >\db.sql"
 
 The WebSocket and REST interfaces are described below.
 
@@ -12,9 +12,9 @@ The following is provided:
 - account creation
 - login (access to topic/question addition for user 'admin')
 - topic selection (very small set of topics & questions. Needs many more to make it remotely interesting).
-- handshake among players. Game created against a topic and number of players and players wait until all players have joined.  All players notified of their opponents and need to indicate their readiness to start.
+- handshake among players. The game is created against a topic and number of players and the requesting players wait until all other players have joined.  All players are notified of their opponents usernames and of the need to indicate their own readiness to start.
 - 5 second countdown before first question
-- chat allowed at any point after players notified of their opponents. Can be a general message to all players or a private message to selected players.
+- chat is allowed at any point after players are notified of their opponents. The messages can be general (to all players) or private (to selected players). 
 - question is shown for a few seconds followed by the Answer options.
 - 10 second digital clock counts down.
 - elapsed time is sent in with the selected answer
@@ -337,7 +337,7 @@ The outgoing "chat" message ("public") is sent from the client when a message is
 destination:/gameApp/joinGame/chat
 Outgoing Message;
 {"msgType":"private","gameId":67,"userId":"b","jsessionId":"18A753F0A419A41D17623F3ED014E69B","chatMessage":"hi","recipients":["a"]}  
-The outgoing "chat" message ("public") is sent from the client when a message is to be sent to all opponents.  It can be sent anytime after the "delayBeforeStart" message is received.  The "userId" is the userId of the sender.  "msgType" indicates the message is to be sent to some ("private") of the opponents. The "recipients" field contains a list of the recipients.  The recipients can be all of the players in the game.  The chat message display should indicate that it is a private message from the sender.
+The outgoing "chat" message ("private") is sent from the client when a message is to only selected opponents.  It can be sent anytime after the "delayBeforeStart" message is received.  The "userId" is the userId of the sender.  "msgType" indicates the message is to be sent to some ("private") of the opponents. The "recipients" field contains a list of the recipients.  (The recipients can be all of the players in the game).  The chat message display should indicate that it is a private message from the sender.
 --------------------------------------------------
 **chat (incoming)**
 Incoming Message:
