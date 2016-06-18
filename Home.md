@@ -17,7 +17,7 @@ The following is provided:
 - chat is allowed at any point after players are notified of their opponents. The messages can be general (to all players) or private (to selected players). 
 - question is shown for a few seconds followed by the Answer options.
 - 10 second digital clock counts down.
-- elapsed time is sent in with the selected answer. Score not only depends on the right answer but on the elapsed time to answer. Each clients timer is local to the client.
+- elapsed time is sent in with the selected answer. Score not only depends on the right answer but on the elapsed time to answer. Each client's timer is local to the client.
 - message displayed immediately whether it is right or wrong
 - progress bar displays green starting from left for points for correct answers (points depends on time to correctly answer) and yellow (no answer) and red (wrong) from right.
 - game updates (other players guessing, game over message) are displayed in Game Updates section of screen, most recent messages at bottom.
